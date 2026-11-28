@@ -11,8 +11,9 @@ The data comes from three places, never from hand edits:
 - the phase tables in docs/implementation-plan.md, which put tasks into the development steps of the bar;
 - the task table in docs/roadmap.md, for tasks that have no issue yet and as a fallback for sizes.
 
-The README shows one bar with every development step (STEPS below) and a marker on the current one: the first
-step whose tasks are not all merged.
+The README shows one bar with every development step (STEPS below) and a marker on the current one: the last
+step that has started in the game, or else the first step whose tasks are not all merged. An unfinished step before
+the marker keeps its count and is shown as still open.
 
 Only tasks a maintainer stands behind count: roadmap tasks, and issues that a repository member opened or labelled
 `ready` or `claimed`. Issue titles are escaped anyway, because anyone can write them.
@@ -187,6 +188,7 @@ def steps_for(plan):
 
 SERVER_READY = "server side ready, waiting for the game"
 STARTED = "started"
+UNFINISHED = "unfinished"  # a step before the marker whose tasks are not all merged
 
 
 def step_index(task_id, plan, steps, status="done"):
@@ -311,7 +313,9 @@ def progress(tasks):
 def step_rows(tasks, plan=None):
     """One row per step: (step, its tasks, percent done, state text, state key).
 
-    The state key is `done`, `current`, `started`, `waiting` or `todo`. The current step is the first one that is not done:
+    The state key is `done`, `current`, `started`, `unfinished`, `waiting` or `todo`. The current step is the last
+    `started` one, where the work is; an unfinished step before it is `unfinished`. Without a started step, the
+    current step is the first one that is not done:
     a step with tasks is done when every one of them is merged, a step without tasks only when its `state` says
     so. So the marker follows what is merged on `main`, not what is planned. A step whose gate needs the game
     (`needs_game`) is never done from its tasks alone: with every task merged it reads "server side ready, waiting
@@ -348,6 +352,12 @@ def step_rows(tasks, plan=None):
         else:
             text = f"{done} of {len(own)} done"
         rows.append((s, own, pct, text, key))
+    started = [i for i, r in enumerate(rows) if r[4] == STARTED]
+    if started:  # the work is in the game: the marker moves there, and the step it leaves stays open
+        rows = [(s, own, pct, text, UNFINISHED if key == "current" else key) for s, own, pct, text, key in rows]
+        s, own, pct, text, _ = rows[started[-1]]
+        rows[started[-1]] = (s, own, pct, text, "current")
+        current_found = True
     if not current_found:  # everything is done: the marker stays on the last step
         s, own, pct, text, _ = rows[-1]
         rows[-1] = (s, own, pct, text, "current")
@@ -402,7 +412,8 @@ def render_markdown(tasks, repo, plan=None):
         "",
         f"**{MARKER} We are here: step {n + 1} of {len(rows)}, {step['name'].lower()}** "
         f"({where_in_roadmap(step)}): {text}. "
-        "A step is done when its last task is merged, so the marker follows `main`, not the plans. "
+        "A step is done when its last task is merged, so the marker follows `main`, not the plans; a step that "
+        "has started in the game holds the marker while earlier steps finish their open tasks alongside it. "
         "Difficulty is the maintainers' estimate of risk and unknowns, not of size: the hardest part starts with "
         "the client in the game. Each step's work, dependencies and risks are in "
         "[docs/roadmap.md](docs/roadmap.md#steps-in-detail).",
@@ -410,7 +421,7 @@ def render_markdown(tasks, repo, plan=None):
         "| | Step | What it covers | Gate | Difficulty | Tasks |",
         "|---|---|---|---|---|---|",
     ]
-    icons = {"done": "✅", "current": MARKER, "waiting": "⏸️", STARTED: "🛠️", "todo": "⚪"}
+    icons = {"done": "✅", "current": MARKER, "waiting": "⏸️", STARTED: "🛠️", UNFINISHED: "🛠️", "todo": "⚪"}
     for i, (s, own, _, text, key) in enumerate(rows):
         detail = text
         if own and len(own) <= LIST_LIMIT and s.get("state") is None:
@@ -496,12 +507,12 @@ def render_svg(tasks, plan=None):
         f'<text x="{left}" y="68" class="s">Step {n + 1} of {len(rows)} · {escape(where_in_roadmap(step))} · '
         f'{escape(text)}</text>',
     ]
-    for i, (s, _, pct, text, key) in enumerate(rows):
+    for i, (s, own, pct, text, key) in enumerate(rows):
         x = x_of(i)
         if key == "waiting":
             out.append(f'<rect x="{x + 0.5:.1f}" y="{bar_y + 0.5}" width="{seg - 1:.1f}" height="{bar_h - 1}" rx="5" '
                        'fill="none" stroke="#2b6f78" stroke-dasharray="4 3"/>')
-        elif key == STARTED:
+        elif s.get("state") == STARTED:
             out.append(f'<rect x="{x + 0.5:.1f}" y="{bar_y + 0.5}" width="{seg - 1:.1f}" height="{bar_h - 1}" rx="5" '
                        'fill="#13201b" stroke="#14e1f0"/>')
         else:
@@ -521,9 +532,12 @@ def render_svg(tasks, plan=None):
         label = "c" if key == "current" else "l"
         out.append(f'<text x="{cx:.1f}" y="{bar_y + 38}" class="{label}" text-anchor="middle">'
                    f'{i + 1}. {escape(s["short"])}</text>')
-        small = STARTED if s.get("state") == STARTED else \
-            {"waiting for the game": "waiting", SERVER_READY: "server ready"}.get(text, text)
-        out.append(f'<text x="{cx:.1f}" y="{bar_y + 54}" class="{"w" if key in ("waiting", STARTED) else "n"}" '
+        if s.get("state") == STARTED:
+            # The cyan outline already says "started"; the label says how far its merged tasks are.
+            small = f"{sum(t['status'] == 'done' for t in own)} of {len(own)} done" if own else STARTED
+        else:
+            small = {"waiting for the game": "waiting", SERVER_READY: "server ready"}.get(text, text)
+        out.append(f'<text x="{cx:.1f}" y="{bar_y + 54}" class="{"w" if key == "waiting" or s.get("state") == STARTED else "n"}" '
                    f'text-anchor="middle">{escape(small)}</text>')
         if "difficulty" in s:
             _, name, colour = DIFFICULTY[s["difficulty"]]

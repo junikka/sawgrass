@@ -5,8 +5,8 @@
 <style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}.h{font-size:22px;font-weight:700;fill:#e8fff4}.s{font-size:14px;fill:#8fb3a6}.l{font-size:12px;font-weight:600;fill:#c9e6db}.c{font-size:12px;font-weight:700;fill:#a6ff4d}.n{font-size:11px;fill:#7d9a90}.w{font-size:11px;fill:#5fe3f0}.m{font-size:11px;font-weight:700;fill:#060a08;letter-spacing:1px}.b{font-size:12px;fill:#8fb3a6}.d{font-size:11px;font-weight:600}</style>
 <rect width="880" height="270" rx="16" fill="#060a08"/>
 <rect x="1" y="1" width="878" height="268" rx="15" fill="none" stroke="#1d3b2f"/>
-<text x="28" y="44" class="h">We are here: Roleplay foundations</text>
-<text x="28" y="68" class="s">Step 6 of 11 · roadmap stage 2, roleplay foundations; plan phase 4 · 3 of 6 done</text>
+<text x="28" y="44" class="h">We are here: Client module in the game</text>
+<text x="28" y="68" class="s">Step 7 of 11 · roadmap stage 3, client in the game · started, 28 of 34 done</text>
 <rect x="28.0" y="132" width="69.5" height="18" rx="5" fill="#13201b"/>
 <rect x="28.0" y="132" width="69.5" height="18" rx="5" fill="url(#g)"/>
 <text x="62.7" y="170" class="l" text-anchor="middle">1. Setup</text>
@@ -15,7 +15,7 @@
 <rect x="103.5" y="132" width="69.5" height="18" rx="5" fill="#13201b"/>
 <rect x="103.5" y="132" width="69.5" height="18" rx="5" fill="url(#g)"/>
 <text x="138.2" y="170" class="l" text-anchor="middle">2. Prototype</text>
-<text x="138.2" y="186" class="n" text-anchor="middle">45 of 45 done</text>
+<text x="138.2" y="186" class="n" text-anchor="middle">46 of 46 done</text>
 <text x="138.2" y="202" class="d" fill="#f5d547" text-anchor="middle">medium</text>
 <rect x="178.9" y="132" width="69.5" height="18" rx="5" fill="#13201b"/>
 <rect x="178.9" y="132" width="69.5" height="18" rx="5" fill="url(#g)"/>
@@ -34,16 +34,16 @@
 <text x="364.5" y="202" class="d" fill="#f5d547" text-anchor="middle">medium</text>
 <rect x="405.3" y="132" width="69.5" height="18" rx="5" fill="#13201b"/>
 <rect x="405.3" y="132" width="34.7" height="18" rx="5" fill="url(#g)"/>
-<rect x="403.3" y="130" width="73.5" height="22" rx="7" fill="none" stroke="#a6ff4d" stroke-width="1.5"/>
-<rect x="392.0" y="92" width="96" height="22" rx="11" fill="#a6ff4d"/>
-<text x="440.0" y="107" class="m" text-anchor="middle">WE ARE HERE</text>
-<path d="M434.0 114 L446.0 114 L440.0 122 Z" fill="#a6ff4d"/>
-<text x="440.0" y="170" class="c" text-anchor="middle">6. Infra</text>
+<text x="440.0" y="170" class="l" text-anchor="middle">6. Infra</text>
 <text x="440.0" y="186" class="n" text-anchor="middle">3 of 6 done</text>
 <text x="440.0" y="202" class="d" fill="#ff9f43" text-anchor="middle">hard</text>
 <rect x="481.2" y="132.5" width="68.5" height="17" rx="5" fill="#13201b" stroke="#14e1f0"/>
-<text x="515.5" y="170" class="l" text-anchor="middle">7. In game</text>
-<text x="515.5" y="186" class="w" text-anchor="middle">started</text>
+<rect x="478.7" y="130" width="73.5" height="22" rx="7" fill="none" stroke="#a6ff4d" stroke-width="1.5"/>
+<rect x="467.5" y="92" width="96" height="22" rx="11" fill="#a6ff4d"/>
+<text x="515.5" y="107" class="m" text-anchor="middle">WE ARE HERE</text>
+<path d="M509.5 114 L521.5 114 L515.5 122 Z" fill="#a6ff4d"/>
+<text x="515.5" y="170" class="c" text-anchor="middle">7. In game</text>
+<text x="515.5" y="186" class="w" text-anchor="middle">28 of 34 done</text>
 <text x="515.5" y="202" class="d" fill="#ff5c5c" text-anchor="middle">very hard</text>
 <rect x="556.7" y="132.5" width="68.5" height="17" rx="5" fill="none" stroke="#2b6f78" stroke-dasharray="4 3"/>
 <text x="590.9" y="170" class="l" text-anchor="middle">8. Roleplay</text>

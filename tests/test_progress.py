@@ -167,7 +167,20 @@ def keys(tasks, plan=None):
     return [row[4] for row in progress.step_rows(tasks, plan)]
 
 
-class Marker(unittest.TestCase):
+class WithoutStartedSteps(unittest.TestCase):
+    """Runs each test on the real steps with no step marked `started`, so the marker follows merged work alone.
+    A test of started steps sets `progress.STEPS = self.real_steps` itself."""
+
+    def setUp(self):
+        self.real_steps = progress.STEPS
+        progress.STEPS = tuple({k: v for k, v in s.items() if not (k == "state" and v == progress.STARTED)}
+                               for s in progress.STEPS)
+
+    def tearDown(self):
+        progress.STEPS = self.real_steps
+
+
+class Marker(WithoutStartedSteps):
     plan = {"SRV-6": (1, "jemalloc"), "NET-9": (1, "Hand-off"), "NET-10": (2, "postcard")}
 
     def tasks(self, *done):
@@ -223,32 +236,39 @@ class Marker(unittest.TestCase):
         roleplay = next(r for r in rows if r[0]["name"] == "Roleplay base")
         self.assertEqual((roleplay[2], roleplay[3], roleplay[4]), (0, "waiting for the game", "waiting"))
 
-    def test_a_started_step_is_not_done_from_its_tasks(self):
+    def test_a_started_step_is_not_done_from_its_tasks_and_holds_the_marker(self):
+        progress.STEPS = self.real_steps
         items = [issue(1, "CLIENT-1: x", state="closed", reason="completed"),
                  issue(2, "CLIENT-2: x", state="closed", reason="completed")]
         tasks = progress.collect(items, {}, self.plan)
         rows = progress.step_rows(tasks, self.plan)
         client = next(r for r in rows if r[0]["name"] == "Client module in the game")
-        self.assertEqual((client[2], client[3], client[4]), (0, "started, 2 of 2 done", progress.STARTED))
-        # The marker stays on the first unfinished step before it.
+        self.assertEqual((client[2], client[3], client[4]), (0, "started, 2 of 2 done", "current"))
+        # The marker is on the started step; the unfinished step it passed stays open, and nothing reads done.
         self.assertEqual(keys(tasks, self.plan).count("current"), 1)
-        self.assertLess(keys(tasks, self.plan).index("current"), rows.index(client))
+        self.assertEqual(keys(tasks, self.plan)[2], progress.UNFINISHED)
         block = progress.render_markdown(tasks, "o/r", self.plan)
-        self.assertIn("| 🛠️ | [**7. Client module in the game**]", block)
+        self.assertIn("We are here: step 7 of 11, client module in the game", block)
+        self.assertIn(f"| {progress.MARKER} | [**7. Client module in the game**]", block)
+        self.assertIn("| 🛠️ | [**3. Make the tick fit**]", block)
         self.assertIn("| started, 2 of 2 done |", block)
         svg = progress.render_svg(tasks, self.plan)
-        self.assertIn('class="w" text-anchor="middle">started</text>', svg)
+        # The outline says "started"; the label under the bar counts its merged tasks.
+        self.assertIn('class="w" text-anchor="middle">2 of 2 done</text>', svg)
         self.assertIn('stroke="#14e1f0"/>', svg)
 
     def test_a_started_step_holds_the_marker_once_the_steps_before_it_are_done(self):
-        steps = [dict(s, state="done") if i < 6 else s for i, s in enumerate(progress.STEPS)]
+        steps = [dict(s, state="done") if i < 6 else s for i, s in enumerate(self.real_steps)]
         old, progress.STEPS = progress.STEPS, tuple(steps)
         try:
             rows = progress.step_rows([], {})
+            svg = progress.render_svg([], {})
         finally:
             progress.STEPS = old
         client = next(r for r in rows if r[0]["name"] == "Client module in the game")
         self.assertEqual((client[3], client[4]), ("started", "current"))
+        # With no tasks yet, the label under the bar still reads "started".
+        self.assertIn('text-anchor="middle">started</text>', svg)
 
     def test_a_step_that_needs_the_game_is_not_done_from_its_tasks(self):
         plan = {**self.plan, "SRV-15": (5, "Sync on the server")}
@@ -263,8 +283,9 @@ class Marker(unittest.TestCase):
         self.assertEqual((rows[2][2], rows[2][3]), (50, "1 of 2 done"))
 
 
-class Render(unittest.TestCase):
+class Render(WithoutStartedSteps):
     def setUp(self):
+        super().setUp()
         items = [issue(1, "NET-1: Packet | format", state="closed", reason="completed", labels=("ready",)),
                  issue(2, "NET-2: <Connection> & more", labels=("ready",))]
         self.tasks = progress.collect(items, {}, {"NET-2": (1, "Connection")})
