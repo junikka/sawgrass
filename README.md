@@ -39,12 +39,13 @@ Sawgrass is a multiplayer roleplay platform for Grand Theft Auto VI, written in 
 > [VIctory](https://github.com/Marvisak/VIctory) or [XCL](https://github.com/ivall/xcl), which run the Xbox Series
 > build natively on Windows. With a local VIctory build, two real players already meet on one Sawgrass server and
 > see each other: each remote player is a clone of the local player's ped that walks and stands like the game's
-> own. Cars, seats and passengers are being built now.
+> own. **Two players already ride in one car**: one drives, the other sits beside them, and the car moves the same
+> way for both through the server. Cars far away, more passengers and car damage come next.
 
 | | Done | Now | Next |
 |:-:|---|---|---|
 | **Server** | Parallel tick for 4096 players, delta snapshots, movement and rate checks, RocksDB single writer, Luau resources | Voice relay | Accounts, characters, economy and the rest of the roleplay base |
-| **Client** | Module loaded by VIctory, joins a server from inside the game, remote players shown and moving | Cars that follow their driver, two players in one car | Shootouts, voice, animations and clothing |
+| **Client** | Module loaded by VIctory, joins a server from inside the game, remote players shown and moving, two players in one car | Smooth remote cars, cars far away, several passengers, car damage | Shootouts, voice, animations and clothing |
 
 ## Roadmap
 
@@ -100,11 +101,18 @@ The client module runs inside the game under VIctory, on one of the game's scrip
 
 ### 🛠️ Milestone 3: cars
 
+Two players already ride in one car in the game: the passenger gets in beside the driver, the driver's client
+simulates the car, and the server carries it to the other player. What is left is cars far from the player, cars
+with more players in them, and the car's state: tyres, doors, lights, engine and damage.
+
 | | Task | |
 |:-:|---|---|
-| 🛠️ | Seats asked of the server, server cars that follow their driver with the game's physics (local builds) | PR [#310](https://github.com/sawgrass-mp/sawgrass/pull/310) |
+| ✅ | Seats asked of the server, server cars that follow their driver with the game's physics (local builds) | PR [#310](https://github.com/sawgrass-mp/sawgrass/pull/310) |
+| ✅ | **Two players in one car**: a passenger seat beside another player, the car synced through the server | [CLIENT-37](https://github.com/sawgrass-mp/sawgrass/issues/317) · PR [#318](https://github.com/sawgrass-mp/sawgrass/pull/318) |
 | 🛠️ | **Remote cars that look smooth**: a frame-rate independent follow, route recording, a bot that drives a route | [CLIENT-36](https://github.com/sawgrass-mp/sawgrass/issues/313) · PRs [#321](https://github.com/sawgrass-mp/sawgrass/pull/321), [#322](https://github.com/sawgrass-mp/sawgrass/pull/322) |
-| 🛠️ | **Two players in one car**: a passenger seat beside another player | [CLIENT-37](https://github.com/sawgrass-mp/sawgrass/issues/317) · PR [#318](https://github.com/sawgrass-mp/sawgrass/pull/318) |
+| 🎯 | **Cars far away**: a remote car leaves and comes back into the game's streaming range with its occupants, no ghosts | [CLIENT-44](https://github.com/sawgrass-mp/sawgrass/issues/341) · L |
+| 🎯 | **Several players in one car**: every seat synced, the driver getting out, a passenger taking the wheel | [CLIENT-45](https://github.com/sawgrass-mp/sawgrass/issues/342) · L |
+| 🎯 | **Car state**: burst tyres, doors, lights, siren, engine and damage seen by every player | [CLIENT-46](https://github.com/sawgrass-mp/sawgrass/issues/343) · L |
 
 ### 🎯 Milestone 4: shootouts, voice and looks
 
